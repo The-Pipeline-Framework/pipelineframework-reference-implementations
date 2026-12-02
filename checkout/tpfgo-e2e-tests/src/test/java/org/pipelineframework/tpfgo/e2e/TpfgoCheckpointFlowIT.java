@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.google.protobuf.ByteString;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -168,8 +168,8 @@ class TpfgoCheckpointFlowIT {
         );
 
         JsonNode finalPayload = collector.awaitPayload("tpfgo.compensation.terminal-state.v1", logDirectory, apps);
-        assertEquals("COMPLETED", finalPayload.get("outcome").asText());
-        assertEquals(orderId, finalPayload.get("orderId").asText());
+        assertEquals("COMPLETED", finalPayload.get("outcome").asString(""));
+        assertEquals(orderId, finalPayload.get("orderId").asString(""));
     }
 
     @Test
@@ -215,12 +215,12 @@ class TpfgoCheckpointFlowIT {
             "tpfgo-happy-complete-2");
 
         JsonNode finalPayload = collector.awaitPayload("tpfgo.compensation.terminal-state.v1", logDirectory, apps);
-        assertEquals("COMPLETED", finalPayload.get("outcome").asText());
-        assertEquals("CAPTURED", finalPayload.get("paymentStatus").asText());
-        assertEquals("none", finalPayload.get("resolutionAction").asText());
+        assertEquals("COMPLETED", finalPayload.get("outcome").asString(""));
+        assertEquals("CAPTURED", finalPayload.get("paymentStatus").asString(""));
+        assertEquals("none", finalPayload.get("resolutionAction").asString(""));
         assertEquals(
             orderId,
-            finalPayload.get("orderId").asText());
+            finalPayload.get("orderId").asString(""));
     }
 
     /**
@@ -270,10 +270,10 @@ class TpfgoCheckpointFlowIT {
             "tpfgo-failure-complete-2");
 
         JsonNode finalPayload = collector.awaitPayload("tpfgo.compensation.terminal-state.v1", logDirectory, apps);
-        assertEquals("FAILED_COMPENSATED", finalPayload.get("outcome").asText());
-        assertEquals("FAILED", finalPayload.get("paymentStatus").asText());
-        assertEquals("PAYMENT_CAPTURE_REJECTED", finalPayload.get("failureCode").asText());
-        assertEquals("manual-review", finalPayload.get("resolutionAction").asText());
+        assertEquals("FAILED_COMPENSATED", finalPayload.get("outcome").asString(""));
+        assertEquals("FAILED", finalPayload.get("paymentStatus").asString(""));
+        assertEquals("PAYMENT_CAPTURE_REJECTED", finalPayload.get("failureCode").asString(""));
+        assertEquals("manual-review", finalPayload.get("resolutionAction").asString(""));
     }
 
     @Test
@@ -311,7 +311,7 @@ class TpfgoCheckpointFlowIT {
             assertFalse(first.getDuplicate());
             assertTrue(duplicate.getDuplicate());
             JsonNode finalPayload = collector.awaitPayload("tpfgo.compensation.terminal-state.v1", logDirectory, apps);
-            assertEquals("FAILED_COMPENSATED", finalPayload.get("outcome").asText());
+            assertEquals("FAILED_COMPENSATED", finalPayload.get("outcome").asString(""));
             assertEquals(1, collector.countFor("tpfgo.compensation.terminal-state.v1"));
         } finally {
             channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
@@ -450,7 +450,7 @@ class TpfgoCheckpointFlowIT {
                 .build());
         assertFalse(accepted.getDuplicate());
         JsonNode terminal = collector.awaitPayload("tpfgo.compensation.terminal-state.v1", logDirectory, apps);
-        assertEquals("FAILED_COMPENSATED", terminal.get("outcome").asText());
+        assertEquals("FAILED_COMPENSATED", terminal.get("outcome").asString(""));
         collector.reset();
     }
 
@@ -754,19 +754,17 @@ class TpfgoCheckpointFlowIT {
         Set<Integer> assignedPorts
     ) throws IOException {
         ServerSocket httpSocket = reserveUnusedPort(assignedPorts);
-        ServerSocket grpcSocket = reserveUnusedPort(assignedPorts);
-        int httpPort = httpSocket.getLocalPort();
-        int grpcPort = grpcSocket.getLocalPort();
+        int port = httpSocket.getLocalPort();
         return new AppSpec(
             moduleDir,
-            httpPort,
-            grpcPort,
+            port,
+            port,
             true,
             publication,
             internalGrpcTargetPort,
             internalGrpcClients,
             new ArrayList<>(),
-            List.of(httpSocket, grpcSocket));
+            List.of(httpSocket));
     }
 
     /**
@@ -911,8 +909,6 @@ class TpfgoCheckpointFlowIT {
             List<String> lines = new ArrayList<>();
             lines.add("quarkus.http.host=127.0.0.1");
             lines.add("quarkus.http.port=" + spec.httpPort());
-            lines.add("quarkus.grpc.server.host=127.0.0.1");
-            lines.add("quarkus.grpc.server.port=" + spec.grpcPort());
             lines.add("quarkus.otel.sdk.disabled=true");
             if (spec.orchestrator()) {
                 lines.add("pipeline.orchestrator.mode=QUEUE_ASYNC");

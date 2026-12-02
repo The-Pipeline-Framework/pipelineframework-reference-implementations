@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.smallrye.mutiny.Multi;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -57,11 +57,11 @@ public class AgedReceivablesInterpreterService implements ReactiveStreamingServi
             throw new IllegalArgumentException("MCP result does not contain content blocks");
         }
         for (JsonNode block : content) {
-            if (!"text".equals(block.path("type").asText()) || !block.path("text").isTextual()) {
+            if (!"text".equals(block.path("type").asString("")) || !block.path("text").isString()) {
                 continue;
             }
             try {
-                JsonNode candidate = json.readTree(block.path("text").asText());
+                JsonNode candidate = json.readTree(block.path("text").asString(""));
                 if (candidate.isObject() && candidate.has("Header")
                     && candidate.has("Columns") && candidate.has("Rows")) {
                     return candidate;
@@ -76,8 +76,8 @@ public class AgedReceivablesInterpreterService implements ReactiveStreamingServi
     private List<CollectionAccount> accountsFrom(JsonNode report) {
         Map<String, Integer> columns = columnIndexes(report.path("Columns").path("Column"));
         int customerIndex = columns.getOrDefault("customer", 0);
-        String currency = report.path("Header").path("Currency").asText("unknown");
-        String reportDate = report.path("Header").path("EndPeriod").asText("unknown");
+        String currency = report.path("Header").path("Currency").asString("unknown");
+        String reportDate = report.path("Header").path("EndPeriod").asString("unknown");
         List<CollectionAccount> accounts = new ArrayList<>();
         for (JsonNode row : report.path("Rows").path("Row")) {
             JsonNode cells = row.path("ColData");
@@ -89,7 +89,7 @@ public class AgedReceivablesInterpreterService implements ReactiveStreamingServi
                 reportDate,
                 currency,
                 true,
-                cells.path(customerIndex).path("id").asText(""),
+                cells.path(customerIndex).path("id").asString(""),
                 customer,
                 amount(cells, requiredIndex(columns, "current")),
                 amount(cells, requiredIndex(columns, "1 - 30")),
@@ -108,7 +108,7 @@ public class AgedReceivablesInterpreterService implements ReactiveStreamingServi
     private static Map<String, Integer> columnIndexes(JsonNode columns) {
         Map<String, Integer> indexes = new HashMap<>();
         for (int index = 0; index < columns.size(); index++) {
-            indexes.put(normalize(columns.get(index).path("ColTitle").asText()), index);
+            indexes.put(normalize(columns.get(index).path("ColTitle").asString("")), index);
         }
         return Map.copyOf(indexes);
     }
@@ -126,7 +126,7 @@ public class AgedReceivablesInterpreterService implements ReactiveStreamingServi
     }
 
     private static String text(JsonNode cells, int index) {
-        return cells.path(index).path("value").asText("").strip();
+        return cells.path(index).path("value").asString("").strip();
     }
 
     private static BigDecimal amount(JsonNode cells, int index) {

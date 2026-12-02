@@ -9,13 +9,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import org.pipelineframework.connector.JsonPayload;
 
 class AgedReceivablesInterpreterServiceTest {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = JsonMapper.builder().build();
     private final AgedReceivablesInterpreterService interpreter = new AgedReceivablesInterpreterService(json);
 
     @Test

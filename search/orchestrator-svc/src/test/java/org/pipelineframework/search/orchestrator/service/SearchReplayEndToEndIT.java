@@ -39,8 +39,8 @@ import javax.net.ssl.SSLParameters;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 import org.awaitility.core.ConditionTimeoutException;
 import org.jboss.logging.Logger;
 import org.junit.jupiter.api.AfterAll;
@@ -65,7 +65,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SearchReplayEndToEndIT {
 
     private static final Logger LOG = Logger.getLogger(SearchReplayEndToEndIT.class);
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = tools.jackson.databind.json.JsonMapper.builder().build();
     private static final Network NETWORK = Network.newNetwork();
     private static final String TENANT_ID = "search-replay-e2e";
     private static final Duration EXECUTION_TIMEOUT = Duration.ofSeconds(90);
@@ -454,7 +454,7 @@ class SearchReplayEndToEndIT {
         if (accepted.statusCode() < 200 || accepted.statusCode() >= 300) {
             return new ProcessResult(false, "HTTP " + accepted.statusCode() + ": " + accepted.body());
         }
-        String executionId = OBJECT_MAPPER.readTree(accepted.body()).path("executionId").asText();
+        String executionId = OBJECT_MAPPER.readTree(accepted.body()).path("executionId").asString("");
         long deadlineNanos = System.nanoTime() + EXECUTION_TIMEOUT.toNanos();
         while (System.nanoTime() < deadlineNanos) {
             HttpResponse<String> statusResponse = client.send(
@@ -465,7 +465,7 @@ class SearchReplayEndToEndIT {
                     .build(),
                 HttpResponse.BodyHandlers.ofString());
             JsonNode status = OBJECT_MAPPER.readTree(statusResponse.body());
-            String state = status.path("status").asText();
+            String state = status.path("status").asString("");
             if ("SUCCEEDED".equals(state)) {
                 HttpResponse<String> result = client.send(
                     HttpRequest.newBuilder(URI.create(baseUrl + "/executions/" + executionId + "/result"))

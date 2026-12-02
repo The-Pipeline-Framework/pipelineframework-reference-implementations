@@ -3,14 +3,15 @@ package org.pipelineframework.tpfgo.runtime.journey;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import jakarta.ws.rs.BadRequestException;
 import org.junit.jupiter.api.Test;
 import org.pipelineframework.checkpoint.CheckpointPublicationRequest;
 
 class CheckoutJourneyTraceResourceTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     @Test
     void recordsAndReturnsJourneyEvents() throws Exception {

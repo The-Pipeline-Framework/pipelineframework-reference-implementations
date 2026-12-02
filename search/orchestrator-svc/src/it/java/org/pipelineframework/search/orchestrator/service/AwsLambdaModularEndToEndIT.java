@@ -23,9 +23,9 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.jboss.logging.Logger;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -50,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AwsLambdaModularEndToEndIT {
 
     private static final Logger LOG = Logger.getLogger(AwsLambdaModularEndToEndIT.class);
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = tools.jackson.databind.json.JsonMapper.builder().build();
 
     private static String orchestratorUrl;
     private static HttpClient httpClient;
@@ -88,7 +88,7 @@ class AwsLambdaModularEndToEndIT {
         JsonNode responseJson = invokePipeline(requestBody, Duration.ofSeconds(120));
 
         assertTrue(responseJson.has("docId"), "Response should contain docId");
-        assertEquals(testDocId.toString(), responseJson.get("docId").asText(),
+        assertEquals(testDocId.toString(), responseJson.get("docId").asString(""),
             "Response docId should match request");
     }
 
@@ -155,13 +155,13 @@ class AwsLambdaModularEndToEndIT {
             .build();
         HttpResponse<String> accepted = httpClient.send(submission, HttpResponse.BodyHandlers.ofString());
         assertTrue(accepted.statusCode() == 200 || accepted.statusCode() == 202, accepted.body());
-        String executionId = OBJECT_MAPPER.readTree(accepted.body()).path("executionId").asText();
+        String executionId = OBJECT_MAPPER.readTree(accepted.body()).path("executionId").asString("");
         assertTrue(!executionId.isBlank(), "Submission must return an execution ID");
         String executionUrl = orchestratorUrl + "/pipeline/executions/" + executionId;
         JsonNode status = OBJECT_MAPPER.createObjectNode();
         while (System.nanoTime() < deadline) {
             status = getExecutionJson(executionUrl, tenant);
-            switch (status.path("status").asText()) {
+            switch (status.path("status").asString("")) {
                 case "SUCCEEDED":
                     return getExecutionJson(executionUrl + "/result", tenant);
                 case "FAILED", "DLQ", "CANCELLED", "REMOTE_OUTCOME_UNKNOWN":

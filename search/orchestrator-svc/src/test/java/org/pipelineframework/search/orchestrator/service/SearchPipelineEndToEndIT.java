@@ -32,8 +32,8 @@ import javax.net.ssl.SSLParameters;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.jboss.logging.Logger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -53,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SearchPipelineEndToEndIT {
 
     private static final Logger LOG = Logger.getLogger(SearchPipelineEndToEndIT.class);
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = tools.jackson.databind.json.JsonMapper.builder().build();
     private static final Network NETWORK = Network.newNetwork();
     private static final String TENANT_ID = "search-e2e";
     private static final Duration EXECUTION_TIMEOUT = Duration.ofSeconds(90);
@@ -494,12 +494,12 @@ class SearchPipelineEndToEndIT {
                 + " but found " + indexAckCount);
 
         JsonNode ackNode = findIndexAckNode(result.output);
-        assertEquals(docId.toString(), ackNode.path("docId").asText(), "Expected output docId to match");
+        assertEquals(docId.toString(), ackNode.path("docId").asString(""), "Expected output docId to match");
         assertEquals(tokenBatchCount, ackNode.path("tokenBatchCount").asInt(),
             "Expected aggregated tokenBatchCount to match persisted fan-out rows");
         assertTrue(ackNode.path("uniqueTokenCount").asInt() > 0,
             "Expected aggregated uniqueTokenCount to be > 0");
-        assertFalse(ackNode.path("topToken").asText("").isBlank(),
+        assertFalse(ackNode.path("topToken").asString("").isBlank(),
             "Expected aggregated topToken to be present");
     }
 
@@ -605,7 +605,7 @@ class SearchPipelineEndToEndIT {
         if (accepted.statusCode() < 200 || accepted.statusCode() >= 300) {
             return new ProcessResult(1, "HTTP " + accepted.statusCode() + ": " + accepted.body());
         }
-        String executionId = OBJECT_MAPPER.readTree(accepted.body()).path("executionId").asText();
+        String executionId = OBJECT_MAPPER.readTree(accepted.body()).path("executionId").asString("");
         long deadlineNanos = System.nanoTime() + EXECUTION_TIMEOUT.toNanos();
         while (System.nanoTime() < deadlineNanos) {
             HttpResponse<String> statusResponse = client.send(
@@ -616,7 +616,7 @@ class SearchPipelineEndToEndIT {
                     .build(),
                 HttpResponse.BodyHandlers.ofString());
             JsonNode status = OBJECT_MAPPER.readTree(statusResponse.body());
-            String state = status.path("status").asText();
+            String state = status.path("status").asString("");
             if ("SUCCEEDED".equals(state)) {
                 HttpResponse<String> result = client.send(
                     HttpRequest.newBuilder(URI.create(baseUrl + "/executions/" + executionId + "/result"))
@@ -863,9 +863,8 @@ class SearchPipelineEndToEndIT {
             return node;
         }
         if (node.isObject()) {
-            java.util.Iterator<JsonNode> values = node.elements();
-            while (values.hasNext()) {
-                JsonNode found = findNodeByIndexAckShape(values.next());
+            for (JsonNode value : node.values()) {
+                JsonNode found = findNodeByIndexAckShape(value);
                 if (found != null) {
                     return found;
                 }
