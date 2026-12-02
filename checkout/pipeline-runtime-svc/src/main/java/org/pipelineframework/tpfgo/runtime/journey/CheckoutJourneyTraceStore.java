@@ -8,7 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.pipelineframework.checkpoint.CheckpointPublicationRequest;
 
 /**
@@ -127,11 +127,11 @@ public class CheckoutJourneyTraceStore {
         for (String name : names) {
             JsonNode found = findField(node, normalizeName(name));
             if (found != null && !found.isNull()) {
-                if (found.isTextual()) {
-                    return found.asText();
+                if (found.isString()) {
+                    return found.asString("");
                 }
                 if (found.isNumber() || found.isBoolean()) {
-                    return found.asText();
+                    return found.asString("");
                 }
             }
         }
@@ -143,9 +143,7 @@ public class CheckoutJourneyTraceStore {
             return null;
         }
         if (node.isObject()) {
-            var fields = node.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> entry = fields.next();
+            for (Map.Entry<String, JsonNode> entry : node.properties()) {
                 if (normalizeName(entry.getKey()).equals(normalizedName)) {
                     return entry.getValue();
                 }

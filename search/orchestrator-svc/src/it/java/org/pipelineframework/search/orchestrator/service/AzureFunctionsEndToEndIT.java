@@ -23,8 +23,8 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import org.jboss.logging.Logger;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AzureFunctionsEndToEndIT {
 
     private static final Logger LOG = Logger.getLogger(AzureFunctionsEndToEndIT.class);
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = tools.jackson.databind.json.JsonMapper.builder().build();
 
     private static String functionAppUrl;
     private static HttpClient httpClient;
@@ -151,7 +151,7 @@ class AzureFunctionsEndToEndIT {
 
         JsonNode responseJson = OBJECT_MAPPER.readTree(response.body());
         assertTrue(responseJson.has("docId"), "Response should contain docId");
-        assertEquals(testDocId.toString(), responseJson.get("docId").asText(),
+        assertEquals(testDocId.toString(), responseJson.get("docId").asString(""),
             "Response docId should match request");
     }
 

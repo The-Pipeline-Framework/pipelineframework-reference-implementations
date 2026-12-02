@@ -1,20 +1,19 @@
 package org.pipelineframework.tpfgo.common.domain;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-public final class PaymentOutcomeJsonDeserializer extends JsonDeserializer<PaymentOutcome> {
+public final class PaymentOutcomeJsonDeserializer extends ValueDeserializer<PaymentOutcome> {
 
     @Override
-    public PaymentOutcome deserialize(JsonParser parser, DeserializationContext context) throws IOException {
-        JsonNode node = parser.getCodec().readTree(parser);
+    public PaymentOutcome deserialize(JsonParser parser, DeserializationContext context) {
+        JsonNode node = context.readTree(parser);
         String type = resolveType(node);
         if ("captured".equals(type)) {
             JsonNode captured = node.has("captured") ? node.get("captured") : node;
@@ -44,12 +43,12 @@ public final class PaymentOutcomeJsonDeserializer extends JsonDeserializer<Payme
                 text(review, "currency"),
                 text(review, "reviewReason"));
         }
-        throw new IOException("Unsupported PaymentOutcome type: " + type);
+        return context.reportInputMismatch(PaymentOutcome.class, "Unsupported PaymentOutcome type: %s", type);
     }
 
     private String resolveType(JsonNode node) {
-        String type = node.path("type").asText(null);
-        if (type != null && !type.isBlank()) {
+        String type = node.path("type").asString("");
+        if (!type.isBlank()) {
             return type;
         }
         if (node.hasNonNull("captured")) {
@@ -61,7 +60,7 @@ public final class PaymentOutcomeJsonDeserializer extends JsonDeserializer<Payme
         if (node.hasNonNull("requiresReview")) {
             return "requiresReview";
         }
-        return null;
+        return "";
     }
 
 
@@ -78,6 +77,6 @@ public final class PaymentOutcomeJsonDeserializer extends JsonDeserializer<Payme
     }
 
     private String text(JsonNode node, String fieldName) {
-        return node.path(fieldName).asText();
+        return node.path(fieldName).asString("");
     }
 }

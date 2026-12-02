@@ -1,6 +1,6 @@
 package org.pipelineframework.tpfgo.runtime.journey;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Demo-local checkpoint trace event for the TPFGo checkout UI.

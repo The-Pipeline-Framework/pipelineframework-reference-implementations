@@ -1,40 +1,39 @@
 package org.pipelineframework.tpfgo.common.domain;
 
-import java.io.IOException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-
-public final class PaymentOutcomeJsonSerializer extends JsonSerializer<PaymentOutcome> {
+public final class PaymentOutcomeJsonSerializer extends ValueSerializer<PaymentOutcome> {
 
     @Override
-    public void serialize(PaymentOutcome value, JsonGenerator generator, SerializerProvider serializers) throws IOException {
+    public void serialize(PaymentOutcome value, JsonGenerator generator, SerializationContext serializers) {
         generator.writeStartObject();
         if (value instanceof PaymentCaptured captured) {
-            generator.writeStringField("type", "captured");
-            generator.writeStringField("orderId", captured.orderId().toString());
-            generator.writeStringField("paymentId", captured.paymentId().toString());
-            generator.writeStringField("processedAt", captured.processedAt().toString());
-            generator.writeStringField("amount", captured.amount().toPlainString());
-            generator.writeStringField("currency", captured.currency());
+            generator.writeStringProperty("type", "captured");
+            generator.writeStringProperty("orderId", captured.orderId().toString());
+            generator.writeStringProperty("paymentId", captured.paymentId().toString());
+            generator.writeStringProperty("processedAt", captured.processedAt().toString());
+            generator.writeStringProperty("amount", captured.amount().toPlainString());
+            generator.writeStringProperty("currency", captured.currency());
         } else if (value instanceof PaymentRejected rejected) {
-            generator.writeStringField("type", "rejected");
-            generator.writeStringField("orderId", rejected.orderId().toString());
-            generator.writeStringField("processedAt", rejected.processedAt().toString());
-            generator.writeStringField("amount", rejected.amount().toPlainString());
-            generator.writeStringField("currency", rejected.currency());
-            generator.writeStringField("failureCode", rejected.failureCode());
-            generator.writeStringField("failureReason", rejected.failureReason());
+            generator.writeStringProperty("type", "rejected");
+            generator.writeStringProperty("orderId", rejected.orderId().toString());
+            generator.writeStringProperty("processedAt", rejected.processedAt().toString());
+            generator.writeStringProperty("amount", rejected.amount().toPlainString());
+            generator.writeStringProperty("currency", rejected.currency());
+            generator.writeStringProperty("failureCode", rejected.failureCode());
+            generator.writeStringProperty("failureReason", rejected.failureReason());
         } else if (value instanceof PaymentRequiresReview review) {
-            generator.writeStringField("type", "requiresReview");
-            generator.writeStringField("orderId", review.orderId().toString());
-            generator.writeStringField("processedAt", review.processedAt().toString());
-            generator.writeStringField("amount", review.amount().toPlainString());
-            generator.writeStringField("currency", review.currency());
-            generator.writeStringField("reviewReason", review.reviewReason());
+            generator.writeStringProperty("type", "requiresReview");
+            generator.writeStringProperty("orderId", review.orderId().toString());
+            generator.writeStringProperty("processedAt", review.processedAt().toString());
+            generator.writeStringProperty("amount", review.amount().toPlainString());
+            generator.writeStringProperty("currency", review.currency());
+            generator.writeStringProperty("reviewReason", review.reviewReason());
         } else {
-            throw new IOException("Unsupported PaymentOutcome type: " + value.getClass().getName());
+            serializers.reportMappingProblem("Unsupported PaymentOutcome type: %s", value.getClass().getName());
+            return;
         }
         generator.writeEndObject();
     }

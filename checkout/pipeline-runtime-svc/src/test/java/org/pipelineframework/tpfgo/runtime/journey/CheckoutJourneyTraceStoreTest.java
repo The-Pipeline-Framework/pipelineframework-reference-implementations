@@ -10,14 +10,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.pipelineframework.checkpoint.CheckpointPublicationRequest;
 
 class CheckoutJourneyTraceStoreTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     private final CheckoutJourneyTraceStore store = new CheckoutJourneyTraceStore();
 
@@ -36,7 +37,7 @@ class CheckoutJourneyTraceStoreTest {
         assertEquals("checkout", event.stageId());
         assertEquals("request-1", event.requestId());
         assertEquals("order-1", event.orderId());
-        assertEquals("29.75", event.payload().get("totalAmount").asText());
+        assertEquals("29.75", event.payload().get("totalAmount").asString(""));
     }
 
     @Test

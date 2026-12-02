@@ -195,18 +195,7 @@ module_http_port() {
 }
 
 module_grpc_port() {
-  case "$1" in
-    pipeline-runtime-svc) echo 9000 ;;
-    checkout-orchestrator-svc) echo 18080 ;;
-    consumer-validation-orchestrator-svc) echo 18081 ;;
-    restaurant-acceptance-orchestrator-svc) echo 18082 ;;
-    kitchen-preparation-orchestrator-svc) echo 18083 ;;
-    dispatch-orchestrator-svc) echo 18084 ;;
-    delivery-execution-orchestrator-svc) echo 18085 ;;
-    payment-capture-orchestrator-svc) echo 18086 ;;
-    compensation-failure-orchestrator-svc) echo 18087 ;;
-    *) echo "" ;;
-  esac
+  module_http_port "$1"
 }
 
 module_publication() {
@@ -287,8 +276,6 @@ write_service_props() {
   {
     echo "quarkus.http.host=127.0.0.1"
     echo "quarkus.http.port=${http_port}"
-    echo "quarkus.grpc.server.host=127.0.0.1"
-    echo "quarkus.grpc.server.port=${grpc_port}"
     echo "quarkus.otel.sdk.disabled=true"
     echo "pipeline.module.pipeline-runtime-svc.host=127.0.0.1"
     echo "pipeline.module.pipeline-runtime-svc.port=${runtime_port}"
