@@ -255,6 +255,10 @@ class SearchReplayEndToEndIT {
             .withEnv("QUARKUS_REDIS_HOSTS", "redis://redis:6379")
             .withEnv("QUARKUS_HTTP_INSECURE_REQUESTS", "enabled")
             .withEnv("QUARKUS_HTTP_PORT", "8080")
+            // Cleartext HTTP/1.1 -> h2c upgrade under Quarkus 4.0.1 / Vert.x 5.2.3 + OpenTelemetry triggers a
+            // ClassCastException in ClientStreamObserver.observeInboundTrailers (HttpResponseHeaders -> HttpResponse).
+            // Keep HTTP/2 for TLS/ALPN in application.properties and use HTTP/1.1 for this cleartext container mesh.
+            .withEnv("QUARKUS_REST_CLIENT_HTTP2", "false")
             .withEnv("QUARKUS_REST_CLIENT_PROCESS_CRAWL_SOURCE_URL", "http://crawl-source-svc:8080")
             .withEnv("QUARKUS_REST_CLIENT_PROCESS_PARSE_DOCUMENT_URL", "http://parse-document-svc:8080")
             .withEnv("QUARKUS_REST_CLIENT_PROCESS_TOKENIZE_CONTENT_URL", "http://tokenize-content-svc:8080")
