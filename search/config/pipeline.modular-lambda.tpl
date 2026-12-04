@@ -1,0 +1,111 @@
+module org.pipelineframework.search
+app "Search Pipeline" via rest on function
+
+bind CanonicalCrawlSourceService = java org.pipelineframework.search.crawl_source.service.CanonicalCrawlSourceService
+bind CanonicalParseDocumentService = java org.pipelineframework.search.parse_document.service.CanonicalParseDocumentService
+bind CanonicalTokenizeContentService = java org.pipelineframework.search.tokenize_content.service.CanonicalTokenizeContentService
+bind CanonicalEmbedContentService = java org.pipelineframework.search.embed_content.service.CanonicalEmbedContentService
+bind CanonicalBuildSearchIndexDocumentService = java org.pipelineframework.search.index_document.service.CanonicalBuildSearchIndexDocumentService
+bind CanonicalSearchIndexDocumentCommandIdGenerator = java org.pipelineframework.search.common.command.CanonicalSearchIndexDocumentCommandIdGenerator
+bind CanonicalSummarizeIndexWritesService = java org.pipelineframework.search.index_document.service.CanonicalSummarizeIndexWritesService
+
+java org.pipelineframework.search.common.canonical
+  record FetchHeader
+    name: string
+    value: string
+
+  record CrawlRequest
+    docId: uuid
+    sourceUrl: string
+    fetchMethod: string
+    accept: string
+    acceptLanguage: string
+    authScope?: string
+    fetchHeaders: list<FetchHeader>
+
+  record RawDocument
+    docId: uuid
+    sourceUrl: string
+    fetchOptions: string
+    rawContent: string
+    rawContentHash: string
+    fetchedAt: timestamp
+
+  record ParsedDocument
+    docId: uuid
+    title: string
+    content: string
+    contentHash: string
+    rawContentHash: string
+    extractedAt: timestamp
+
+  record TokenBatch
+    docId: uuid
+    batchIndex: int32
+    tokenCount: int32
+    tokens: string
+    tokensHash: string
+    contentHash: string
+    tokenizedAt: timestamp
+
+  record EmbeddedChunk
+    docId: uuid
+    batchIndex: int32
+    tokenCount: int32
+    tokens: string
+    tokensHash: string
+    contentHash: string
+    vectorHash: string
+    vectorVersion: string
+    embeddedAt: timestamp
+
+  record SearchIndexDocument
+    docId: uuid
+    externalId: string
+    batchIndex: int32
+    tokenCount: int32
+    tokens: string
+    tokensHash: string
+    contentHash: string
+    vectorHash: string
+    vectorVersion: string
+    indexName: string
+    preparedAt: timestamp
+
+  record SearchIndexWriteResult
+    docId: uuid
+    externalId: string
+    commandId: string
+    indexName: string
+    resultStatus: string
+    createdOrUpdated: bool
+    recordedDuplicate: bool
+    batchIndex: int32
+    tokenCount: int32
+    tokens: string
+    tokensHash: string
+    vectorHash: string
+    vectorVersion: string
+    indexedAt: timestamp
+
+  record IndexAck
+    docId: uuid
+    indexVersion: string
+    tokensHash: string
+    tokenBatchCount: int32
+    uniqueTokenCount: int32
+    topToken: string
+    indexedAt: timestamp
+    success: bool
+
+pipeline of IndexAck: main
+  crawl CrawlRequest using CanonicalCrawlSourceService as "Crawl Source"
+  parse RawDocument using CanonicalParseDocumentService as "Parse Document"
+  tokenize ParsedDocument using CanonicalTokenizeContentService as "Tokenize Content"
+  embed TokenBatch* using CanonicalEmbedContentService as "Embed Content"
+  build EmbeddedChunk* using CanonicalBuildSearchIndexDocumentService as "Build Search Index Document"
+  command SearchIndexDocument* using opensearch-index-document-v3 (
+    id = CanonicalSearchIndexDocumentCommandIdGenerator,
+    duplicates = return_recorded
+  ) as "Write Search Index Document"
+  summarize SearchIndexWriteResult* using CanonicalSummarizeIndexWritesService as "Summarize Index Writes"
