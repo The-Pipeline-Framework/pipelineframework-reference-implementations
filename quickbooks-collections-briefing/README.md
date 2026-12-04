@@ -23,7 +23,7 @@ There are no hidden nested executions, write-side QuickBooks calls, or injected 
 steps.
 
 The example deliberately separates three states: the MCP server discovers many tools, the committed
-resources import one of them, and `pipeline.yaml` makes that one operation callable through the
+resources import one of them, and `pipeline.tpl` makes that one operation callable through the
 named `quickbooks` binding. The build never contacts QuickBooks. The checked-in import contains
 schemas and hashes, but no credentials, process handles, or MCP session state.
 
@@ -58,9 +58,9 @@ Do not edit either file by hand.
 
 ## Build and run
 
-There is one authored `pipeline.yaml`. Its `quickbooks` binding refers to the deployment-owned
+There is one authored `pipeline.tpl`. Its `quickbooks` binding refers to the deployment-owned
 `quickbooks-sandbox` connection. The matching definition is explicit in `application.properties`:
-Any `target/classes/pipeline.yaml` seen after a build is only a generated classpath copy and must
+Any `target/classes/pipeline.tpl` seen after a build is only a generated classpath copy and must
 not be edited.
 
 ```properties
@@ -72,7 +72,7 @@ quickbooks.mcp.server=${QUICKBOOKS_MCP_SERVER:}
 quickbooks.mcp.working-directory=${QUICKBOOKS_MCP_WORKING_DIRECTORY:}
 ```
 
-The YAML owns the portable binding and logical connection reference; deployment configuration owns
+The `pipeline.tpl` file owns the portable binding and logical connection reference; deployment configuration owns
 the executable, working directory, tenant-to-instance registration, and process lifecycle. The app
 uses TPF's `host-quickbooks-mcp` component instead of implementing an MCP client lifecycle itself.
 It starts the Node process only when the Query first resolves the connection and closes the client,

@@ -163,7 +163,7 @@ The function will be available at:
 The search FUNCTION lane now includes explicit fan-out/fan-in path coverage.
 
 - `pipeline.platform=FUNCTION` supports unary and streaming shapes via generated bridge adapters.
-- `search/config/pipeline.yaml` now includes:
+- `search/config/pipeline.tpl` now includes:
   - `Tokenize Content`: `ONE_TO_MANY` (runtime/generation shape: `UNARY_STREAMING`)
   - `Embed Content`: `ONE_TO_ONE` over each `TokenBatch`
   - `Build Search Index Document`: `ONE_TO_ONE` over each `EmbeddedChunk`
@@ -244,7 +244,7 @@ Build it with:
 This build uses:
 
 - `config/pipeline.runtime.yaml` for runtime placement
-- `config/pipeline.modular-lambda.yaml` for the dedicated aspect-free AWS topology
+- `config/pipeline.modular-lambda.tpl` for the dedicated aspect-free AWS topology
 - `quarkus-amazon-lambda-http` for the Lambda HTTP bridge path
 
 Terraform for the disposable AWS topology lives under `terraform/aws-modular`. Submit with

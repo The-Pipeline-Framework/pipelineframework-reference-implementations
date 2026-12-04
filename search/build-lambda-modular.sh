@@ -18,7 +18,7 @@ fi
 PIPELINE_PLATFORM="${PIPELINE_PLATFORM:-FUNCTION}"
 PIPELINE_TRANSPORT="${PIPELINE_TRANSPORT:-REST}"
 PIPELINE_REST_NAMING_STRATEGY="${PIPELINE_REST_NAMING_STRATEGY:-RESOURCEFUL}"
-PIPELINE_CONFIG_PATH="${PIPELINE_CONFIG_PATH:-$SEARCH_DIR/config/pipeline.modular-lambda.yaml}"
+PIPELINE_CONFIG_PATH="${PIPELINE_CONFIG_PATH:-$SEARCH_DIR/config/pipeline.modular-lambda.tpl}"
 MODULES="${MODULES:-search/common,search/crawl-source-svc,search/parse-document-svc,search/tokenize-content-svc,search/embed-content-svc,search/index-document-svc,search/orchestrator-svc,search/function-worker}"
 
 "$MVN_BIN" -f "$ROOT_DIR/pom.xml" \
