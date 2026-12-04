@@ -43,7 +43,7 @@ java org.pipelineframework.examples.quickbooks.domain
     actions: list<CollectionAction>
 
 pipeline of CollectionsBriefing: main
-  query QuickBooksAgedReceivablesRequest using quickbooks/quickbooks.receivables.aged@1 as "Read aged receivables"
-  extract JsonPayload using AgedReceivablesInterpreterService as "Extract receivables accounts"
-  apply CollectionAccount* using CollectionPolicyService as "Apply collections policy"
-  prepare CollectionAction* using CollectionsBriefingService as "Prepare collections briefing"
+  query QuickBooksAgedReceivablesRequest using quickbooks/quickbooks.receivables.aged@1
+  extract JsonPayload using AgedReceivablesInterpreterService
+  apply CollectionAccount* using CollectionPolicyService
+  prepare CollectionAction* using CollectionsBriefingService
