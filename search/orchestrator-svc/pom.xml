@@ -148,7 +148,7 @@
             <resource>
                 <directory>../config</directory>
                 <includes>
-                    <include>pipeline.yaml</include>
+                    <include>pipeline.tpl</include>
                 </includes>
             </resource>
         </resources>
