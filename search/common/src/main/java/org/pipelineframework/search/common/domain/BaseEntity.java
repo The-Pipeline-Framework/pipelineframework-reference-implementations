@@ -17,22 +17,16 @@
 package org.pipelineframework.search.common.domain;
 
 import java.util.UUID;
-import jakarta.persistence.*;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Setter
 @Getter
-@MappedSuperclass
 public abstract class BaseEntity {
 
-  @Id
-  @Column(name = "doc_id", updatable = false, nullable = false)
   public UUID docId;
 
-  @PrePersist
-  @PreUpdate
   protected void ensureDocId() {
     if (docId == null) {
       throw new IllegalStateException("docId is required");

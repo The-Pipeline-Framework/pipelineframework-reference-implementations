@@ -2,16 +2,18 @@ package org.pipelineframework.search.common.canonical;
 
 import java.time.Instant;
 import java.util.UUID;
+import org.pipelineframework.persistence.annotation.SnapshotColumn;
+import org.pipelineframework.persistence.annotation.SnapshotId;
 
 /** Canonical Search value at the pipeline boundary. */
 public record EmbeddedChunk(
-    UUID docId,
-    Integer batchIndex,
-    Integer tokenCount,
+    @SnapshotId UUID docId,
+    @SnapshotId Integer batchIndex,
+    @SnapshotColumn(nullable = false) Integer tokenCount,
     String tokens,
     String tokensHash,
     String contentHash,
-    String vectorHash,
+    @SnapshotId String vectorHash,
     String vectorVersion,
     Instant embeddedAt
 ) {

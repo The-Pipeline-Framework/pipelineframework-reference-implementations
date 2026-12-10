@@ -2,10 +2,11 @@ package org.pipelineframework.search.common.canonical;
 
 import java.time.Instant;
 import java.util.UUID;
+import org.pipelineframework.persistence.annotation.SnapshotId;
 
 /** Canonical crawl result. */
 public record RawDocument(
-    UUID docId,
+    @SnapshotId UUID docId,
     String sourceUrl,
     String fetchOptions,
     String rawContent,

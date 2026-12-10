@@ -2,19 +2,20 @@ package org.pipelineframework.search.orchestrator.service;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import jakarta.persistence.Entity;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.pipelineframework.persistence.annotation.SnapshotId;
 import org.pipelineframework.search.common.canonical.SearchTransportRecordAdapter;
 
 class SearchV3TransportAdapterTest {
   @Test
-  void everyGeneratedOutputRecordHasAnEntityRepresentation() throws Exception {
+  void everyGeneratedOutputRecordHasAnEntityRepresentationAndSnapshotKey() throws Exception {
     Path generatedClasses = Path.of("target/classes-pipeline/orchestrator-client").toAbsolutePath();
     try (URLClassLoader loader = new URLClassLoader(new java.net.URL[] {generatedClasses.toUri().toURL()},
         getClass().getClassLoader())) {
@@ -30,7 +31,12 @@ class SearchV3TransportAdapterTest {
         }
         Object output = dtoType.getConstructor(types).newInstance(values);
         Object entity = SearchTransportRecordAdapter.toEntity(output).orElseThrow();
-        assertTrue(entity.getClass().isAnnotationPresent(Entity.class), name);
+        assertTrue(entity.getClass().getSimpleName().equals(name), name);
+        Class<?> canonicalType = Class.forName("org.pipelineframework.search.common.canonical." + name);
+        assertTrue(
+            Arrays.stream(canonicalType.getRecordComponents())
+                .anyMatch(component -> component.isAnnotationPresent(SnapshotId.class)),
+            name + " canonical record should declare @SnapshotId");
       }
     }
   }

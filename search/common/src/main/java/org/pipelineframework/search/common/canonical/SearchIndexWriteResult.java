@@ -2,13 +2,15 @@ package org.pipelineframework.search.common.canonical;
 
 import java.time.Instant;
 import java.util.UUID;
+import org.pipelineframework.persistence.annotation.SnapshotColumn;
+import org.pipelineframework.persistence.annotation.SnapshotId;
 
 /** Canonical Search value at the pipeline boundary. */
 public record SearchIndexWriteResult(
-    UUID docId,
-    String externalId,
-    String commandId,
-    String indexName,
+    @SnapshotId UUID docId,
+    @SnapshotId @SnapshotColumn(nullable = false) String externalId,
+    @SnapshotColumn(nullable = false) String commandId,
+    @SnapshotColumn(nullable = false) String indexName,
     String resultStatus,
     Boolean createdOrUpdated,
     Boolean recordedDuplicate,

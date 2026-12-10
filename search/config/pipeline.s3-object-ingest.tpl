@@ -18,7 +18,7 @@ source search-documents = object.s3 (
   payload  = (mode = text, maxBytes = 1048576, charset = "UTF-8")
 )
 
-plugin persistence = org.pipelineframework.search.persistence.SearchPersistenceService
+plugin persistence = org.pipelineframework.plugin.persistence.PersistenceService
 plugin cache       = org.pipelineframework.plugin.cache.CacheService
 
 java org.pipelineframework.search.common.canonical
