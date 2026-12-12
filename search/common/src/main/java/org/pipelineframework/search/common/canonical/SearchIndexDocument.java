@@ -2,19 +2,21 @@ package org.pipelineframework.search.common.canonical;
 
 import java.time.Instant;
 import java.util.UUID;
+import org.pipelineframework.persistence.annotation.SnapshotColumn;
+import org.pipelineframework.persistence.annotation.SnapshotId;
 
 /** Canonical Search value at the pipeline boundary. */
 public record SearchIndexDocument(
-    UUID docId,
-    String externalId,
-    Integer batchIndex,
+    @SnapshotId UUID docId,
+    @SnapshotId @SnapshotColumn(nullable = false) String externalId,
+    @SnapshotColumn(nullable = false) Integer batchIndex,
     Integer tokenCount,
     String tokens,
-    String tokensHash,
+    @SnapshotColumn(nullable = false) String tokensHash,
     String contentHash,
-    String vectorHash,
-    String vectorVersion,
-    String indexName,
+    @SnapshotColumn(nullable = false) String vectorHash,
+    @SnapshotColumn(nullable = false) String vectorVersion,
+    @SnapshotColumn(nullable = false) String indexName,
     Instant preparedAt
 ) {
   public static SearchIndexDocument fromEntity(org.pipelineframework.search.common.domain.SearchIndexDocument source) {

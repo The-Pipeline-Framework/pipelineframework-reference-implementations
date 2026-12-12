@@ -203,7 +203,7 @@ class SearchPipelineEndToEndIT {
             .withExposedPorts(8080)
             .withEnv("QUARKUS_PROFILE", "test")
             .withEnv("SERVER_KEYSTORE_PATH", CONTAINER_KEYSTORE_PATH)
-            .withEnv("QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY", "drop-and-create")
+            .withEnv("PERSISTENCE_SCHEMA_AUTO_CREATE", "true")
             .withEnv("QUARKUS_HTTP_INSECURE_REQUESTS", "enabled")
             .withEnv("QUARKUS_HTTP_PORT", "8080")
             .withEnv("QUARKUS_DATASOURCE_REACTIVE_URL", "postgresql://postgres:5432/quarkus")
@@ -340,15 +340,15 @@ class SearchPipelineEndToEndIT {
         ProcessResult result = orchestratorTriggerRun(input, "require-cache", version, false);
         assertExitFailure(result, "Expected require-cache to fail on a cold cache");
 
-        assertEquals(0, countRowsForDocId("rawdocument", docId),
+        assertEquals(0, countRowsForDocId("raw_document", docId),
             "Expected no RawDocument persisted for failed cold require-cache run");
-        assertEquals(0, countRowsForDocId("parseddocument", docId),
+        assertEquals(0, countRowsForDocId("parsed_document", docId),
             "Expected no ParsedDocument persisted for failed cold require-cache run");
-        assertEquals(0, countRowsForDocId("tokenbatch", docId),
+        assertEquals(0, countRowsForDocId("token_batch", docId),
             "Expected no TokenBatch persisted for failed cold require-cache run");
-        assertEquals(0, countRowsForDocId("embeddedchunk", docId),
+        assertEquals(0, countRowsForDocId("embedded_chunk", docId),
             "Expected no EmbeddedChunk persisted for failed cold require-cache run");
-        assertEquals(0, countRowsForDocId("indexack", docId),
+        assertEquals(0, countRowsForDocId("index_ack", docId),
             "Expected no IndexAck persisted for failed cold require-cache run");
     }
 
@@ -364,19 +364,19 @@ class SearchPipelineEndToEndIT {
         ProcessResult warm = orchestratorTriggerRun(input, "prefer-cache", version, false);
         assertExitSuccess(warm, "Expected prefer-cache warm run to succeed");
 
-        assertEquals(1, awaitRowCountAtLeastForDocId("rawdocument", docId, 1, Duration.ofSeconds(10)),
+        assertEquals(1, awaitRowCountAtLeastForDocId("raw_document", docId, 1, Duration.ofSeconds(10)),
             "Expected one RawDocument row after warm run for docId " + docId);
-        assertEquals(1, awaitRowCountAtLeastForDocId("parseddocument", docId, 1, Duration.ofSeconds(10)),
+        assertEquals(1, awaitRowCountAtLeastForDocId("parsed_document", docId, 1, Duration.ofSeconds(10)),
             "Expected one ParsedDocument row after warm run for docId " + docId);
-        int tokenBatchCount = awaitRowCountAtLeastForDocId("tokenbatch", docId, 2, Duration.ofSeconds(10));
+        int tokenBatchCount = awaitRowCountAtLeastForDocId("token_batch", docId, 2, Duration.ofSeconds(10));
         assertTrue(tokenBatchCount >= 1,
             "Expected at least one TokenBatch row after warm run for docId " + docId
                 + " but found " + tokenBatchCount);
-        int embeddedChunkCount = awaitRowCountAtLeastForDocId("embeddedchunk", docId, tokenBatchCount, Duration.ofSeconds(30));
+        int embeddedChunkCount = awaitRowCountAtLeastForDocId("embedded_chunk", docId, tokenBatchCount, Duration.ofSeconds(30));
         assertEquals(tokenBatchCount, embeddedChunkCount,
             () -> "Expected one EmbeddedChunk row per TokenBatch for docId " + docId
-                + diagnosticRowsForDocId("embeddedchunk", docId));
-        assertEquals(1, awaitRowCountAtLeastForDocId("indexack", docId, 1, Duration.ofSeconds(10)),
+                + diagnosticRowsForDocId("embedded_chunk", docId));
+        assertEquals(1, awaitRowCountAtLeastForDocId("index_ack", docId, 1, Duration.ofSeconds(10)),
             "Expected one IndexAck row after warm run for docId " + docId);
 
         ProcessResult require = orchestratorTriggerRun(input, "require-cache", version, false);
@@ -447,13 +447,13 @@ class SearchPipelineEndToEndIT {
         ProcessResult result = orchestratorTriggerRun("https://example.com", "prefer-cache", version, false);
         assertExitSuccess(result, "Expected pipeline run to succeed");
 
-        assertTrue(countRows("rawdocument") > 0, "Expected RawDocument persistence");
-        assertTrue(countRows("parseddocument") > 0, "Expected ParsedDocument persistence");
-        assertTrue(countRows("tokenbatch") > 0, "Expected TokenBatch persistence");
-        assertTrue(countRows("embeddedchunk") > 0, "Expected EmbeddedChunk persistence");
-        assertTrue(countRows("searchindexdocument") > 0, "Expected SearchIndexDocument persistence");
-        assertTrue(countRows("searchindexwriteresult") > 0, "Expected SearchIndexWriteResult persistence");
-        assertTrue(countRows("indexack") > 0, "Expected IndexAck persistence");
+        assertTrue(countRows("raw_document") > 0, "Expected RawDocument persistence");
+        assertTrue(countRows("parsed_document") > 0, "Expected ParsedDocument persistence");
+        assertTrue(countRows("token_batch") > 0, "Expected TokenBatch persistence");
+        assertTrue(countRows("embedded_chunk") > 0, "Expected EmbeddedChunk persistence");
+        assertTrue(countRows("search_index_document") > 0, "Expected SearchIndexDocument persistence");
+        assertTrue(countRows("search_index_write_result") > 0, "Expected SearchIndexWriteResult persistence");
+        assertTrue(countRows("index_ack") > 0, "Expected IndexAck persistence");
     }
 
     @Test
@@ -464,15 +464,15 @@ class SearchPipelineEndToEndIT {
         assertExitSuccess(result, "Expected pipeline run to succeed");
 
         UUID docId = stableDocId(input);
-        int rawDocumentCount = awaitRowCountAtLeastForDocId("rawdocument", docId, 1, Duration.ofSeconds(10));
-        int parsedDocumentCount = awaitRowCountAtLeastForDocId("parseddocument", docId, 1, Duration.ofSeconds(10));
-        int tokenBatchCount = awaitRowCountAtLeastForDocId("tokenbatch", docId, 1, Duration.ofSeconds(10));
-        int embeddedChunkCount = awaitRowCountAtLeastForDocId("embeddedchunk", docId, tokenBatchCount, Duration.ofSeconds(30));
+        int rawDocumentCount = awaitRowCountAtLeastForDocId("raw_document", docId, 1, Duration.ofSeconds(10));
+        int parsedDocumentCount = awaitRowCountAtLeastForDocId("parsed_document", docId, 1, Duration.ofSeconds(10));
+        int tokenBatchCount = awaitRowCountAtLeastForDocId("token_batch", docId, 1, Duration.ofSeconds(10));
+        int embeddedChunkCount = awaitRowCountAtLeastForDocId("embedded_chunk", docId, tokenBatchCount, Duration.ofSeconds(30));
         int searchIndexDocumentCount =
-            awaitRowCountAtLeastForDocId("searchindexdocument", docId, embeddedChunkCount, Duration.ofSeconds(30));
+            awaitRowCountAtLeastForDocId("search_index_document", docId, embeddedChunkCount, Duration.ofSeconds(30));
         int searchIndexWriteResultCount =
-            awaitRowCountAtLeastForDocId("searchindexwriteresult", docId, searchIndexDocumentCount, Duration.ofSeconds(30));
-        int indexAckCount = awaitRowCountAtLeastForDocId("indexack", docId, 1, Duration.ofSeconds(10));
+            awaitRowCountAtLeastForDocId("search_index_write_result", docId, searchIndexDocumentCount, Duration.ofSeconds(30));
+        int indexAckCount = awaitRowCountAtLeastForDocId("index_ack", docId, 1, Duration.ofSeconds(10));
 
         assertEquals(1, rawDocumentCount,
             "Expected exactly one RawDocument row linked to docId " + docId);
@@ -484,7 +484,7 @@ class SearchPipelineEndToEndIT {
         assertEquals(tokenBatchCount, embeddedChunkCount,
             () -> "Expected embed step to persist exactly one EmbeddedChunk per TokenBatch for docId " + docId
                 + " but found " + embeddedChunkCount
-                + diagnosticRowsForDocId("embeddedchunk", docId));
+                + diagnosticRowsForDocId("embedded_chunk", docId));
         assertEquals(embeddedChunkCount, searchIndexDocumentCount,
             "Expected one SearchIndexDocument per EmbeddedChunk for docId " + docId);
         assertEquals(searchIndexDocumentCount, searchIndexWriteResultCount,

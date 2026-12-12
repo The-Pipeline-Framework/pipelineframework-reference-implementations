@@ -2,10 +2,11 @@ package org.pipelineframework.search.common.canonical;
 
 import java.time.Instant;
 import java.util.UUID;
+import org.pipelineframework.persistence.annotation.SnapshotId;
 
 /** Canonical Search value at the pipeline boundary. */
 public record IndexAck(
-    UUID docId,
+    @SnapshotId UUID docId,
     String indexVersion,
     String tokensHash,
     Integer tokenBatchCount,

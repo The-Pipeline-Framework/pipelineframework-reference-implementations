@@ -209,7 +209,7 @@ class SearchReplayEndToEndIT {
             .withExposedPorts(8080)
             .withEnv("QUARKUS_PROFILE", "test")
             .withEnv("SERVER_KEYSTORE_PATH", CONTAINER_KEYSTORE_PATH)
-            .withEnv("QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY", "drop-and-create")
+            .withEnv("PERSISTENCE_SCHEMA_AUTO_CREATE", "true")
             .withEnv("QUARKUS_HTTP_INSECURE_REQUESTS", "enabled")
             .withEnv("QUARKUS_HTTP_PORT", "8080")
             .withEnv("QUARKUS_DATASOURCE_REACTIVE_URL", "postgresql://postgres:5432/quarkus")

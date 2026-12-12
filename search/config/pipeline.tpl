@@ -9,7 +9,7 @@ bind CanonicalBuildSearchIndexDocumentService = java org.pipelineframework.searc
 bind CanonicalSearchIndexDocumentCommandIdGenerator = java org.pipelineframework.search.common.command.CanonicalSearchIndexDocumentCommandIdGenerator
 bind CanonicalSummarizeIndexWritesService = java org.pipelineframework.search.index_document.service.CanonicalSummarizeIndexWritesService
 
-plugin persistence          = org.pipelineframework.search.persistence.SearchPersistenceService
+plugin persistence          = org.pipelineframework.plugin.persistence.PersistenceService
 plugin cache                = org.pipelineframework.plugin.cache.CacheService
 plugin cache-invalidate-all = org.pipelineframework.plugin.cache.CacheInvalidationAllService
 plugin cache-invalidate     = org.pipelineframework.plugin.cache.CacheInvalidationService
