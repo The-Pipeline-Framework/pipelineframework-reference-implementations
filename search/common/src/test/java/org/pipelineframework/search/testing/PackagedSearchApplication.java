@@ -27,7 +27,7 @@ public final class PackagedSearchApplication implements QuarkusTestResourceLifec
         try {
             Process application = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "--enable-preview", "-Dquarkus.profile=test", "-Dquarkus.http.host=localhost",
+                "-Dquarkus.profile=test", "-Dquarkus.http.host=localhost",
                 "-Dquarkus.http.ssl-port=" + port, "-Dquarkus.grpc.server.use-separate-server=false",
                 "-jar", jar.toString())
                 .directory(module.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
