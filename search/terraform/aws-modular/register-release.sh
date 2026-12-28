@@ -12,5 +12,5 @@ worker_zip="$(jq -er '.artifacts["function-worker"].local_path' "$workspace/depl
 python3 "$search_dir/verify-lambda-packages.py" --ingress "$ingress_zip" --worker "$worker_zip"
 unzip -q "$ingress_zip" 'lib/*.jar' -d "$workspace"
 cd "$workspace"
-java --enable-preview --source 21 -cp "$workspace/lib/*" \
+java --source 21 -cp "$workspace/lib/*" \
   "$terraform_dir/release/RegisterSearchRelease.java" "$workspace/deployment.json"
